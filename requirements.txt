@@ -1,0 +1,6 @@
+numpy>=1.26,<3
+faiss-cpu>=1.10,<2
+pypdf>=5,<7
+python-dotenv>=1,<2
+tiktoken>=0.9,<1
+sentence-transformers>=4,<6
