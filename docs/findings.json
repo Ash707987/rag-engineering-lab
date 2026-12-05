@@ -1,0 +1,118 @@
+{
+  "runs": [
+    {
+      "title": "MiniLM and FAISS factorial benchmark",
+      "kicker": "MODEL RETRIEVAL",
+      "folder": "model",
+      "kind": "retrieval",
+      "description": "All 40 questions run through 12 combinations of BPE window size, dense or hybrid candidate selection, and the pinned MiniLM cross-encoder. The generation control for these runs used literal sentence extracts.",
+      "analysis": [
+        [
+          "Chunk size",
+          "Dense evidence recall was 0.859 at 256, 0.766 at 512 and 0.891 at 1024. Average context grew from 890 to 2104 words between the smallest and largest windows. Bigger chunks expose more text per correct page and increase the work sent downstream. Mean pooling can also blur the best local match."
+        ],
+        [
+          "Hybrid and reranking",
+          "With 256-token windows, fusion changed recall by +14.1 points and adding the cross-encoder changed it by +0.0 points. MRR moved 0.771 to 0.914 to 1.000. This is consistent with complementary vocabulary matches and joint question-passage scoring. Reranking can only move evidence already present in its candidate pool."
+        ],
+        [
+          "Accuracy and latency",
+          "256-hybrid-rerank led on recall with MRR and lower latency as tie-breakers. It reached 1.000 recall overall and 1.000 on multi-hop cases, with p95 1312.9 ms. The best unreranked run, 1024-hybrid-base, reached 1.000 recall at 33.8 ms p95. The default dense search at 256 tokens reached 0.812 recall on the multi-hop slice."
+        ]
+      ]
+    },
+    {
+      "title": "Offline FAISS baseline",
+      "kicker": "OFFLINE RETRIEVAL",
+      "folder": "offline",
+      "kind": "retrieval",
+      "description": "This independent run uses whitespace windows, signed word and bigram hashing and an optional lexical sentence scorer. It shares the PDFs and questions.",
+      "analysis": [
+        [
+          "Exact-term baseline",
+          "At 256 whitespace tokens, hybrid fusion and sentence coverage reranking moved evidence recall from 0.906 to 1.000 and MRR from 0.901 to 0.969. At 512 tokens the hashed dense baseline fell to 0.656 recall. Hybrid search improved it to 0.984. The corpus repeats workflow language, so distinctive terms often separate the correct procedures."
+        ],
+        [
+          "Extractive generation",
+          "The best extractive reference-span relevancy was 0.825. All offline configurations refused seven of eight out-of-scope questions. Literal faithfulness rewards copying correctly attributed excerpts and can remain high when the selected text is irrelevant."
+        ]
+      ]
+    },
+    {
+      "title": "Quote-validated synthesis",
+      "kicker": "GENERATION",
+      "folder": "generation",
+      "kind": "generation",
+      "description": "The local Qwen2.5-0.5B Q4_K_M model used llama.cpp b12858 for generation and judging. The run used one 256-token hybrid configuration with the offline lexical reranker. Its 12 explicit IDs cover six factual, three multi-hop and three unanswerable items.",
+      "analysis": [
+        [
+          "Answer and refusal coverage",
+          "The local model answered 0 of 9 answerable items and refused 2 of 3 unanswerable items. Faithfulness used 1 graded answers. Relevancy used 12 cases, including determinate scores for refusals. Missing judge scores are excluded from the mean."
+        ],
+        [
+          "Latency and usage",
+          "The generation p95 was 25588 ms, with average usage of 1225 prompt and 168 completion tokens per case. These are local CPU latency and token counts. They exclude judge time and judge tokens."
+        ],
+        [
+          "Judge limitations",
+          "This targeted check shared the 0.5B model between generation and judging. Treat its rubric scores as a smoke test. Use the configured separate judge and review disagreement by hand before using a judge score for tuning. This run keeps one retrieval configuration fixed."
+        ],
+        [
+          "Grounding versus relevance",
+          "The only synthesized answer responded to an out-of-scope question about the visitor portal budget. It received faithfulness credit for citing real policy text and zero relevance because the context supplied no budget."
+        ]
+      ]
+    },
+    {
+      "title": "Model-assisted evidence selection",
+      "kicker": "GENERATION",
+      "folder": "selection",
+      "kind": "generation",
+      "description": "This paired run uses the same 12 cases and model. Qwen chooses verbatim sentences and the application renders the source labels.",
+      "analysis": [
+        [
+          "Answers and abstentions",
+          "Evidence selection answered 8 of 9 answerable questions and refused 3 of 3 out-of-scope questions. The synthesis run answered 0 and refused 2, respectively. Answer coverage includes partial and incorrect answers, so read it alongside relevance."
+        ],
+        [
+          "Context and response cost",
+          "Selection averaged 140 prompt tokens and 10 output tokens per case. Synthesis averaged 1225 and 168. Selection sends a sentence shortlist and emits IDs. It can omit necessary evidence during shortlisting."
+        ],
+        [
+          "Metric applicability",
+          "Faithfulness used 8 scored responses and relevancy used 12 items. The same small judge and retrieval setup were used for both runs. Inspect the JSONL records to verify correctness and relevance."
+        ],
+        [
+          "Exact evidence audit",
+          "Every returned selection was found verbatim in its cited chunk. 8 of 9 answerable items included every required span on the right page. This literal cross-check exposes differences between what the judge credits and what the PDF contains."
+        ],
+        [
+          "Inspecting two cases",
+          "For q26 the model selected the receipt signer and its retention period from two different PDFs. It refused q25, although both Dawn Loop facts appeared in the retrieved spans. The judge also scored the correct q01 excerpt as unsupported. Review those rows before using either judge grades or answer coverage as the only tuning signal."
+        ]
+      ]
+    }
+  ],
+  "discussion": [
+    [
+      "Tuning by observed failures",
+      "A high hit rate can coexist with missing evidence for the second half of a multi-hop question. Compare sliced evidence recall and inspect the ordered chunk offsets against both gold spans before changing the generation prompt."
+    ],
+    [
+      "Deployment cost",
+      "The highest measured p95 retrieval time was 5509.0 ms for 512-dense-rerank. Exact local search and local generation have no metered inference API charge. Local requirements include model downloads, memory, CPU time and operating costs. For a metered service, estimate spend by multiplying measured input and output token counts by their respective rates."
+    ],
+    [
+      "Timing conditions",
+      "Index construction is logged separately and models are warm before scoring. These CPU timings are observations from a shared Windows host with concurrent local benchmark activity. Repeat timings on the target machine for a capacity estimate."
+    ],
+    [
+      "Interview takeaways",
+      "Explain why RRF can merge incompatible score distributions. Contrast the bi-encoder's separable vectors with query-passage joint scoring. Connect the margin between hit rate and context recall to multi-hop evidence and explain what limits reranker recall."
+    ],
+    [
+      "Generalization",
+      "These 40 questions share a synthetic source library. Extend the design with a separate holdout, difficult paraphrases, scanned and tabular PDFs, repeated latency trials and a stronger judge evaluated against human claims before using the observed ranks in production."
+    ]
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "settings": {
+    "profile": "offline",
+    "backend": "faiss",
+    "provider": "ollama",
+    "url": null,
+    "model": "qwen2.5:3b",
+    "pdfs": "data\\pdfs",
+    "benchmark": "data\\benchmark.jsonl",
+    "out": "results\\offline",
+    "sizes": [
+      256,
+      512,
+      1024
+    ],
+    "overlap": 48,
+    "k": 4,
+    "candidates": 12,
+    "only": null,
+    "generation": "extractive",
+    "judge_model": "qwen2.5:7b",
+    "no_judge": false,
+    "case_limit": null
+  },
+  "models": {
+    "embedder": "signed-word-bigram-2048/v1",
+    "reranker": "sentence-coverage/v1"
+  },
+  "tokenizer": "whitespace",
+  "corpus_sha256": "fdfe3ece57be19b18df7a90f3deebd4dd9b750bb14ce3b93c4316d1738ad5949",
+  "benchmark_sha256": "c61a841fd739c8e2dbebc3e1e184e8444121c152b7f404b0c29d5bfa02f4ad77",
+  "runtime": {
+    "python": "3.12.16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "faiss-cpu": "1.16.1",
+      "pypdf": "6.21.4"
+    }
+  },
+  "configs": [
+    {
+      "config": "256-dense-base",
+      "size": 256,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 60,
+      "build_ms": 967.4051000001782
+    },
+    {
+      "config": "256-dense-rerank",
+      "size": 256,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 60,
+      "build_ms": 967.4051000001782
+    },
+    {
+      "config": "256-hybrid-base",
+      "size": 256,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 60,
+      "build_ms": 967.4051000001782
+    },
+    {
+      "config": "256-hybrid-rerank",
+      "size": 256,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 60,
+      "build_ms": 967.4051000001782
+    },
+    {
+      "config": "512-dense-base",
+      "size": 512,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 40,
+      "build_ms": 118.83490000036545
+    },
+    {
+      "config": "512-dense-rerank",
+      "size": 512,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 40,
+      "build_ms": 118.83490000036545
+    },
+    {
+      "config": "512-hybrid-base",
+      "size": 512,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 40,
+      "build_ms": 118.83490000036545
+    },
+    {
+      "config": "512-hybrid-rerank",
+      "size": 512,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 40,
+      "build_ms": 118.83490000036545
+    },
+    {
+      "config": "1024-dense-base",
+      "size": 1024,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 20,
+      "build_ms": 88.8334000010218
+    },
+    {
+      "config": "1024-dense-rerank",
+      "size": 1024,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 20,
+      "build_ms": 88.8334000010218
+    },
+    {
+      "config": "1024-hybrid-base",
+      "size": 1024,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 20,
+      "build_ms": 88.8334000010218
+    },
+    {
+      "config": "1024-hybrid-rerank",
+      "size": 1024,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 20,
+      "build_ms": 88.8334000010218
+    }
+  ],
+  "status": "complete"
+}

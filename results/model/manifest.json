@@ -1,0 +1,145 @@
+{
+  "settings": {
+    "profile": "model",
+    "backend": "faiss",
+    "provider": "ollama",
+    "url": null,
+    "model": "qwen2.5:3b",
+    "pdfs": "data\\pdfs",
+    "benchmark": "data\\benchmark.jsonl",
+    "out": "results\\model",
+    "sizes": [
+      256,
+      512,
+      1024
+    ],
+    "overlap": 48,
+    "k": 4,
+    "candidates": 12,
+    "only": null,
+    "generation": "extractive",
+    "judge_model": "qwen2.5:7b",
+    "no_judge": false,
+    "case_limit": null,
+    "case_ids": null
+  },
+  "models": {
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41/window-mean-v1",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a/window-max-v1"
+  },
+  "tokenizer": "bpe",
+  "corpus_sha256": "fdfe3ece57be19b18df7a90f3deebd4dd9b750bb14ce3b93c4316d1738ad5949",
+  "benchmark_sha256": "c61a841fd739c8e2dbebc3e1e184e8444121c152b7f404b0c29d5bfa02f4ad77",
+  "runtime": {
+    "python": "3.12.16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "faiss-cpu": "1.16.1",
+      "pypdf": "6.21.4",
+      "tiktoken": "0.14.0",
+      "sentence-transformers": "5.7.0",
+      "torch": "2.15.0",
+      "transformers": "5.26.0"
+    }
+  },
+  "configs": [
+    {
+      "config": "256-dense-base",
+      "size": 256,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 60,
+      "build_ms": 7460.653000001912
+    },
+    {
+      "config": "256-dense-rerank",
+      "size": 256,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 60,
+      "build_ms": 7460.653000001912
+    },
+    {
+      "config": "256-hybrid-base",
+      "size": 256,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 60,
+      "build_ms": 7460.653000001912
+    },
+    {
+      "config": "256-hybrid-rerank",
+      "size": 256,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 60,
+      "build_ms": 7460.653000001912
+    },
+    {
+      "config": "512-dense-base",
+      "size": 512,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 40,
+      "build_ms": 5805.884800000058
+    },
+    {
+      "config": "512-dense-rerank",
+      "size": 512,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 40,
+      "build_ms": 5805.884800000058
+    },
+    {
+      "config": "512-hybrid-base",
+      "size": 512,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 40,
+      "build_ms": 5805.884800000058
+    },
+    {
+      "config": "512-hybrid-rerank",
+      "size": 512,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 40,
+      "build_ms": 5805.884800000058
+    },
+    {
+      "config": "1024-dense-base",
+      "size": 1024,
+      "method": "dense",
+      "rerank": false,
+      "chunks": 20,
+      "build_ms": 5610.457900002075
+    },
+    {
+      "config": "1024-dense-rerank",
+      "size": 1024,
+      "method": "dense",
+      "rerank": true,
+      "chunks": 20,
+      "build_ms": 5610.457900002075
+    },
+    {
+      "config": "1024-hybrid-base",
+      "size": 1024,
+      "method": "hybrid",
+      "rerank": false,
+      "chunks": 20,
+      "build_ms": 5610.457900002075
+    },
+    {
+      "config": "1024-hybrid-rerank",
+      "size": 1024,
+      "method": "hybrid",
+      "rerank": true,
+      "chunks": 20,
+      "build_ms": 5610.457900002075
+    }
+  ],
+  "status": "complete"
+}

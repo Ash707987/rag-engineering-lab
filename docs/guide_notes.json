@@ -1,0 +1,618 @@
+{
+  "src/__init__.py": [
+    [
+      "\"\"\"Document retrieval",
+      "The package marker gives Python a named import boundary. Relative imports in the application resolve through this package when the CLI is run with python -m."
+    ]
+  ],
+  "src/documents.py": [
+    [
+      "class Chunk:",
+      "Frozen records bind text to a filename, one-based page and token offset. The same record shape passes through chunking, indexing, citation rendering and evaluation."
+    ],
+    [
+      "def read_pages(",
+      "Restrict ingestion to files with a PDF suffix in the supplied directory. Sorting fixes the vector row mapping across repeats."
+    ],
+    [
+      "with path.open(",
+      "Read every page while its stream is open. An encrypted file triggers an actionable failure rather than an incomplete index."
+    ],
+    [
+      "text = \" \".join",
+      "Collapse PDF layout whitespace before splitting and matching evidence. The physical page counter advances even when text extraction returns an empty page."
+    ],
+    [
+      "except Exception",
+      "Wrap parser failures with the originating filename. The CLI cannot commit a partial snapshot after an input file fails."
+    ],
+    [
+      "def split_pages(",
+      "Validate the stride before looping. Overlap must be smaller than size or the stride is zero or negative."
+    ],
+    [
+      "encoding = tiktoken",
+      "cl100k_base yields BPE windows in the model profile. The offline profile measures whitespace units and its results belong in a separate comparison."
+    ],
+    [
+      "for start in range(",
+      "Stride equals size minus overlap. Each iteration uses tokens from the current page, allowing one physical page per citation."
+    ],
+    [
+      "text = encoding.decode",
+      "Decode each window separately and remove incomplete UTF-8 fragments at the edges. Stop after the first slice reaches the page end to avoid an extra near-duplicate tail."
+    ]
+  ],
+  "src/models.py": [
+    [
+      "def terms(",
+      "Use the same normalized vocabulary for hashing, BM25 and the lexical scorer. Hyphenated IDs retain their discriminative spelling."
+    ],
+    [
+      "def normalize(",
+      "Normalize rows with nonzero norms and leave empty vectors at zero. Float32 contiguous storage matches FAISS inputs."
+    ],
+    [
+      "class Embedder(",
+      "Require a model identity and batch encoding. The index can swap backends without changing how retrieval requests query vectors."
+    ],
+    [
+      "def encode(self, texts: list[str]) -> np.ndarray:",
+      "The embedder contract returns one normalized vector per input row. An implementation must serve both document and query encoding with the same feature space."
+    ],
+    [
+      "class HashedEmbedder:",
+      "The offline embedder represents unique words and adjacent word pairs in a fixed dense array. Stable signed hashing limits collision bias and remains reproducible between processes."
+    ],
+    [
+      "def encode(self, texts: list[str]) -> np.ndarray:",
+      "Allocate an independent 2048-dimensional float32 row per text. Unique features keep frequent words from dominating the offline vector."
+    ],
+    [
+      "row[key % len(row)]",
+      "The modulo selects a feature dimension and a different bit supplies its sign. The same operation on a query lets dot products reward shared features."
+    ],
+    [
+      "EMBED_REVISION",
+      "Immutable Hugging Face revisions bind benchmark comparisons and persisted index identity to the model artifacts."
+    ],
+    [
+      "def configure_torch(",
+      "Limit the intra-op thread pool for predictable local CPU use. The environment override can adapt the cost of inference to a bigger host."
+    ],
+    [
+      "class SentenceEmbedder:",
+      "The bi-encoder processes documents and queries separately, allowing document vectors to be reused across searches."
+    ],
+    [
+      "def __init__(self) -> None:",
+      "Initialize the CPU MiniLM encoder once. A stable revision prevents two different embedding spaces from silently sharing an index."
+    ],
+    [
+      "self.model = SentenceTransformer",
+      "Load the pinned weights and choose CPU explicitly. Persist the model revision and pooling version in the vector compatibility key."
+    ],
+    [
+      "def encode(self, texts: list[str]) -> np.ndarray:",
+      "Split all sentences into tokenizer-native windows, batch them and reconstruct per-original-text pooled vectors."
+    ],
+    [
+      "limit = self.model.max_seq_length",
+      "Reserve special-token positions and subdivide long chunks. Encoding only the first model window would hide later facts and confound the chunk-size comparison."
+    ],
+    [
+      "windows.extend(tokenizer.batch_decode",
+      "Decode subwindows for the SentenceTransformer batch API. The count list records which vectors belong to each original chunk."
+    ],
+    [
+      "return normalize(np.array",
+      "Mean-pool windows within each chunk and normalize the pooled rows. This preserves the index contract of one vector per chunk."
+    ],
+    [
+      "class Reranker(",
+      "Separate pair scoring from the vector interface. Reranking reruns per query because scores depend on the question and passage together."
+    ],
+    [
+      "def scores(self, query: str, passages: list[str]) -> list[float]:",
+      "The pair-scoring interface must preserve candidate order so each score remains associated with its source row."
+    ],
+    [
+      "class CrossReranker:",
+      "Use the pinned MS MARCO model to score each query and passage jointly. The retrieval system uses these logits only as order scores."
+    ],
+    [
+      "def __init__(self) -> None:",
+      "Load the pinned pair model and configure its input length. This model is initialized only for workflows that ask for reranking."
+    ],
+    [
+      "def scores(self, query: str, passages: list[str]) -> list[float]:",
+      "Score the question against each model-length passage window, then assign one maximum score per original passage."
+    ],
+    [
+      "question = tokenizer.encode",
+      "Bound the query to 128 model tokens and subtract the token count plus pair special tokens from the 512-token limit."
+    ],
+    [
+      "pairs.extend",
+      "Assign each passage several model-length pairs when needed. Flatten for batched prediction and retain window counts for reconstruction."
+    ],
+    [
+      "raw = np.asarray",
+      "Flatten the returned logits and max-pool by passage. Max pooling rewards one strong local alignment and can favor passages with many windows."
+    ],
+    [
+      "STOP = set",
+      "Common function words are omitted from the offline coverage scorer to reduce trivial matches."
+    ],
+    [
+      "def keywords(",
+      "Expose normalized content terms to the offline reranker and sentence selector."
+    ],
+    [
+      "class LexicalReranker:",
+      "The offline pair scorer ranks by the largest question-term overlap in a sentence. A smaller passage-wide signal breaks many ties."
+    ],
+    [
+      "def scores(self, query: str, passages: list[str]) -> list[float]:",
+      "Measure how concentrated the query's content terms are in local sentences. The fallback does not use learned semantics."
+    ]
+  ],
+  "src/index.py": [
+    [
+      "class VectorIndex:",
+      "Own vector row order, local persistence and the exact similarity backend. Keeping metadata next to vector state is what makes a numeric row usable as a citation."
+    ],
+    [
+      "def __init__(self, chunks: list[Chunk], vectors: np.ndarray, identity: str, backend: str) -> None:",
+      "Validate the relationship between vectors and chunks, then prepare the chosen exact-search backend. Row order is the primary key for citation metadata."
+    ],
+    [
+      "self.vectors = np.ascontiguousarray",
+      "FAISS needs a row-major float32 matrix. Shape and count checks stop row/metadata mismatches before they can corrupt attribution."
+    ],
+    [
+      "self.native = faiss.IndexFlatIP",
+      "Normalized inner products are cosine similarity. Exact flat search has linear scans and no training or ANN recall parameter."
+    ],
+    [
+      "def rank(",
+      "Sort FAISS results by descending score then row ID for stable ties. The NumPy branch computes the same exact dot product and uses a stable sort."
+    ],
+    [
+      "def save(",
+      "Stage a temporary archive beside the target. A same-directory atomic replacement prevents concurrent readers from observing half-written metadata."
+    ],
+    [
+      "metadata = {",
+      "Persist schema version, backend, embedding identity and ordered chunks. This information must move together with the vector state."
+    ],
+    [
+      "archive.writestr(\"index.faiss\"",
+      "Serialize native FAISS bytes. The fallback uses ndarray serialization with object pickling disabled."
+    ],
+    [
+      "pending.replace(path)",
+      "Publish the completed archive in one replacement. The finally block removes temporary files after errors or a successful rename."
+    ],
+    [
+      "def load(",
+      "Treat the snapshot as a local trusted artifact. Check its schema and embedder before searching so dimensions and feature semantics match."
+    ],
+    [
+      "native = faiss.deserialize_index",
+      "Restore the vector store without embeddings or a network call. The row count test catches manifest/index drift."
+    ],
+    [
+      "result = cls.__new__",
+      "Restore the already-built FAISS state directly. Calling the normal constructor here would require reconstructing and re-adding every vector."
+    ],
+    [
+      "vectors = np.load",
+      "Read the portable NumPy array without enabling pickle. The constructor then checks and restores its shape."
+    ],
+    [
+      "def build_index(",
+      "Batch-encode chunks in stored order. Any reorder between encode and save would silently corrupt citations."
+    ],
+    [
+      "def fingerprint(",
+      "Hash each file's bytes and name, then hash the ordered inventory. The run manifest can distinguish experiments with changed text or PDF references."
+    ]
+  ],
+  "src/retrieval.py": [
+    [
+      "class SearchSettings:",
+      "Validate the experiment budget once. The candidate pool must contain at least as many entries as the final context window is allowed to return."
+    ],
+    [
+      "def __post_init__(self) -> None:",
+      "The frozen settings still run validation after construction. An invalid mode or budget fails before lookup."
+    ],
+    [
+      "class BM25:",
+      "Build token postings once per index. Candidate scores can be updated by traversing only rows with matching query terms."
+    ],
+    [
+      "def __init__(self, texts: list[str]) -> None:",
+      "Index each term's row and frequency, and keep row lengths. This work is reused for all queries over the snapshot."
+    ],
+    [
+      "frequencies = Counter",
+      "Keep within-document term counts and document lengths. These support BM25 saturation and length normalization."
+    ],
+    [
+      "def rank(self, query: str, limit: int) -> list[int]:",
+      "Score only matching postings with BM25 and return the requested prefix in a stable order."
+    ],
+    [
+      "inverse = log",
+      "Use smoothed inverse document frequency from the number of matching documents. Rare terms get larger weights."
+    ],
+    [
+      "norm = 1.2",
+      "Apply a standard k1=1.2, b=0.75 length penalty and saturating term frequency. Without it, long repeated passages would collect scores too easily."
+    ],
+    [
+      "def fuse(",
+      "Reciprocal rank fusion sums 1/(60+rank) across result lists. It puts scores on a common ordinal basis without learning a calibration."
+    ],
+    [
+      "class Retriever:",
+      "Reuse the same retrieval path in both the interactive command and the evaluator, including all candidate and tie-breaking behavior."
+    ],
+    [
+      "def __init__(self, index: VectorIndex, embedder: Embedder) -> None:",
+      "Bind a persisted vector index to its compatible query embedder and build its lexical postings."
+    ],
+    [
+      "def search(",
+      "Start with exact vector candidates, optionally fuse or rerank, then translate IDs back to text and provenance."
+    ],
+    [
+      "dense = self.index.rank",
+      "Embed the query once to retrieve the dense pool. The hybrid route fuses its ordered IDs with BM25 before truncating to the same candidate cap."
+    ],
+    [
+      "if reranker is not None",
+      "Cross-encode bounded candidates and use a stable score sort to retain fused ordering on ties. Return actual chunks only after limiting to k."
+    ]
+  ],
+  "src/generation.py": [
+    [
+      "REFUSAL =",
+      "Use one consistent refusal when evidence is missing or the model's structured claims cannot be validated."
+    ],
+    [
+      "SYSTEM =",
+      "The system message describes an evidence-only task, scopes a refusal to incomplete support and treats supplied excerpts as data."
+    ],
+    [
+      "CLAIMS =",
+      "Request a bounded array of three short statements, each with a numeric source ID and a verbatim quote. Schema constraints stabilize parsing and cap output work."
+    ],
+    [
+      "class Claim:",
+      "Represent claim text and one-based chunk IDs independently from the final human-readable citation labels."
+    ],
+    [
+      "class Answer:",
+      "Keep validated claims and provider usage together. A refusal is represented by an empty tuple and can still have nonzero token usage."
+    ],
+    [
+      "def render(",
+      "Resolve each citation from retrieved metadata. Deduplicate page labels within a statement while preserving their first-seen order."
+    ],
+    [
+      "class JsonChat:",
+      "Use the standard library HTTP client so provider support requires no SDK. The local Ollama and llama.cpp routes share the same response contract."
+    ],
+    [
+      "def __init__(self, url: str, model: str, provider: str = \"ollama\", timeout: float = 180) -> None:",
+      "Bind the local service URL and model to a request timeout. The provider flag selects the transport protocol."
+    ],
+    [
+      "def request(",
+      "Submit one schema-constrained chat request and normalize successful output and token usage for either provider."
+    ],
+    [
+      "payload: dict",
+      "Send explicit system and user roles. JSON evidence IDs and text fix the source mapping independently of textual filename mentions."
+    ],
+    [
+      "if self.provider == \"ollama\":",
+      "Select provider-specific JSON-schema parameters. Both request zero temperature, a seed and a capped generated token count."
+    ],
+    [
+      "request = Request",
+      "Encode JSON with a timeout. HTTP error payloads are included in a bounded diagnostic and transport failures surface to the caller."
+    ],
+    [
+      "if self.provider == \"ollama\":",
+      "Extract model content and token usage from the provider-specific envelope."
+    ],
+    [
+      "return json.loads(content)",
+      "Parse the structured output. Malformed model content is represented as None, which produces a safe refusal in the generator."
+    ],
+    [
+      "class Generator(",
+      "The protocol lets the CLI and evaluation run use an identical interface for local LLMs and offline extracts."
+    ],
+    [
+      "def answer(self, query: str, context: list[Chunk]) -> Answer:",
+      "The answering contract takes exactly the context available to the generator. The same result type serves the CLI and scoring functions."
+    ],
+    [
+      "class LLMGenerator:",
+      "Give the model evidence records labeled by transient ordinal. The model cannot directly control the rendered PDF name or page."
+    ],
+    [
+      "def __init__(self, chat: JsonChat) -> None:",
+      "Accept an already configured client to keep endpoint setup out of answering logic and make it possible to test malformed responses."
+    ],
+    [
+      "def answer(self, query: str, context: list[Chunk]) -> Answer:",
+      "Number each chunk, request structured claims, and treat any malformed source or quote as an insufficient-evidence result."
+    ],
+    [
+      "raw, incoming, outgoing",
+      "Preserve provider counts even if the model returns invalid claims. The evaluation can still account for cost spent on malformed output."
+    ],
+    [
+      "rows = raw.get",
+      "Reject invalid response containers, overlong claim arrays and malformed rows as a whole. This avoids quietly dropping a requested part."
+    ],
+    [
+      "if (not isinstance(text, str)",
+      "Require text without citation markup, an in-range integer source ID and a quote that appears verbatim in the cited chunk. Booleans are rejected even though Python treats them as integers."
+    ],
+    [
+      "claims.append(Claim(\" \".join",
+      "Normalize whitespace and remove repeated claims before rendering. The excerpt check validates attribution. Entailment is measured separately by the evaluator."
+    ],
+    [
+      "class ExtractiveGenerator:",
+      "Extract whole sentences for a reproducible, model-free answering baseline. It exposes retrieval behavior without paying for a model call."
+    ],
+    [
+      "def answer(self, query: str, context: list[Chunk]) -> Answer:",
+      "Choose a short set of exact sentences that increases query keyword coverage. This deterministic baseline isolates retrieval improvements from stochastic generation."
+    ],
+    [
+      "if matches & remaining:",
+      "Select sentences that add keyword coverage, up to three. The fallback abstains when it covers fewer than half of the content terms."
+    ],
+    [
+      "def scored_sentences(",
+      "Share the deterministic evidence pool between plain extracts and model-assisted selection. A no-keyword question has no candidates."
+    ],
+    [
+      "for source, chunk",
+      "Score whole-looking sentences with useful query-term overlap. Each selected sentence carries the ordinal of the actual chunk it came from."
+    ],
+    [
+      "SELECTION_SYSTEM =",
+      "Tell the model to pick only enough supplied evidence to answer the entire question. The response schema consists of IDs so a small model can respond with few tokens."
+    ],
+    [
+      "class EvidenceSelector:",
+      "Use the model for selection and copy evidence text in application code. This mode cannot change the wording of the chosen excerpt."
+    ],
+    [
+      "def __init__(self, chat: JsonChat) -> None:",
+      "Use the same provider interface as synthesis. The difference is the allowed output and the evidence packaging."
+    ],
+    [
+      "def answer(self, query: str, context: list[Chunk]) -> Answer:",
+      "Use a bounded lexical shortlist, ask the model for IDs and render only text that the application supplied."
+    ],
+    [
+      "candidates.setdefault(text, source)",
+      "Deduplicate evidence wording and cap the prompt at eight candidate sentences. This sacrifices evidence beyond the lexical shortlist and gives tiny models a simpler decision."
+    ],
+    [
+      "schema = {",
+      "Constrain IDs to the supplied excerpt range. Validate the returned list again, then map each chosen ID through its sentence to the originating chunk."
+    ],
+    [
+      "covered = wanted",
+      "Require the selected excerpts to cover at least half of the question's content terms. This deterministic refusal check can reject legitimate paraphrases or some multi-hop answers."
+    ]
+  ],
+  "src/cli.py": [
+    [
+      "def add_profile(",
+      "Centralize the profile and backend flags so both CLI and experiments select matching implementations."
+    ],
+    [
+      "def add_chat(",
+      "Resolve environment model defaults after dotenv is loaded and allow explicit provider, endpoint and model overrides."
+    ],
+    [
+      "def make_chat(",
+      "Choose provider-specific loopback defaults unless the caller supplies a URL."
+    ],
+    [
+      "def main(",
+      "Use subcommands to separate index creation from question answering. Parse the common model and index flags before the subcommand."
+    ],
+    [
+      "ingest.add_argument(\"pdfs\"",
+      "Ingestion accepts the source directory and token-window parameters. Ask accepts top-k, candidate cap, resolver path and optional debug output."
+    ],
+    [
+      "offline = args.profile",
+      "Select BPE plus MiniLM in the model profile or whitespace plus hashing in the offline profile."
+    ],
+    [
+      "build_index(chunks",
+      "Persist a complete snapshot after successful extraction and encoding. The query path opens the archive without re-ingesting source files."
+    ],
+    [
+      "index = VectorIndex.load",
+      "Load with the selected embedder identity and confirm the expected backend. A mismatch requires pointing the command at the intended index/backend."
+    ],
+    [
+      "settings = SearchSettings",
+      "Apply the configured search and choose the answer mode. Auto uses synthesis for the model profile and deterministic extraction offline. Show-context exposes exact text and offsets for troubleshooting."
+    ],
+    [
+      "except (ImportError",
+      "Exit with a useful command-line diagnostic and a nonzero status for expected dependency, input and transport errors."
+    ]
+  ],
+  "eval/__init__.py": [
+    [
+      "\"\"\"Page- and evidence-level",
+      "Package marker for python -m eval.run and for the tests that import metrics directly."
+    ]
+  ],
+  "eval/metrics.py": [
+    [
+      "class Evidence:",
+      "Gold annotations contain a verbatim span, exact filename and physical page. A duplicate string on another page cannot earn evidence credit."
+    ],
+    [
+      "def in_chunk(self, chunk: Chunk) -> bool:",
+      "Check both physical location and the verbatim span. Without the location checks, repeated text on an unrelated page can inflate scores."
+    ],
+    [
+      "def clean(",
+      "Normalize case and whitespace while retaining punctuation. Evidence strings still need to match literally."
+    ],
+    [
+      "def retrieval(",
+      "Unanswerable items have no relevant context set, so all their retrieval metrics are null and excluded from retrieval means."
+    ],
+    [
+      "new = {i for i",
+      "Count each distinct evidence span once. Overlapping chunks cannot earn repeated rank gains for the same fact."
+    ],
+    [
+      "precision_sum =",
+      "Average the precision at useful ranks. Context recall separately measures how many required spans were retrieved, including both parts of multi-hop items."
+    ],
+    [
+      "pages = {(span.file",
+      "Compute page recall alongside evidence recall. A retrieved page can be correct while the retrieved chunk from it omits the necessary sentence."
+    ],
+    [
+      "def exact_grade(",
+      "Measure citation support by literal containment and relevance by recovered reference-span coverage. This baseline is suited to extracts and penalizes paraphrases."
+    ],
+    [
+      "if not answer.claims:",
+      "Faithfulness is undefined for an empty claim set. Refusal relevance is 1 only when gold evidence is absent."
+    ],
+    [
+      "found = sum(",
+      "Count each expected answer span once in the returned claims. An attempted answer on an unanswerable item earns zero."
+    ],
+    [
+      "JUDGE_SYSTEM =",
+      "The judge sees the question, reference, claims and cited excerpts. The prompt scores entailment per claim and directness/completeness separately."
+    ],
+    [
+      "def judge_grade(",
+      "Validate the response against the claim count and allowed relevance levels. Refusals receive deterministic relevance without a judge call."
+    ],
+    [
+      "cited = sorted",
+      "Deduplicate excerpts before sending them to the judge. Each claim still refers to its own subset with numeric IDs."
+    ],
+    [
+      "raw, _, _ =",
+      "Ask for a short structured response. Invalid or missing values become null and are reflected in the aggregate sample counts."
+    ],
+    [
+      "faithfulness = sum(flags)",
+      "Average supported claim flags within a response. The runner then macro-averages the available question-level scores."
+    ]
+  ],
+  "eval/run.py": [
+    [
+      "SCORES =",
+      "Define one stable results schema including evidence metrics, generation metrics, behavior, usage and timing."
+    ],
+    [
+      "class Case:",
+      "A case binds an ID and question type to the reference and evidence spans. The same cases run across the complete configuration matrix."
+    ],
+    [
+      "def read_cases(",
+      "Parse JSONL, construct typed evidence and validate every annotation against the actual PDF text."
+    ],
+    [
+      "if (case.id in ids",
+      "Refuse duplicate IDs, inconsistent answerability and malformed multi-hop cases before experiments start. A gold string on a different page also fails validation."
+    ],
+    [
+      "def summary(",
+      "Aggregate macro means over applicable items by question type. Preserve sample counts so null values, refusals and judge failures remain visible."
+    ],
+    [
+      "if name.endswith(\"_ms\")",
+      "Use inclusive interpolation for p95 and handle subsets of size zero or one. The main report compares warmed retrieval timing."
+    ],
+    [
+      "def write_row(",
+      "Write and flush one JSONL row after each completed case. Partial logs remain available when a service fails."
+    ],
+    [
+      "def packages(",
+      "Record installed versions for the relevant runtime, vector and model components. Missing optional packages are omitted."
+    ],
+    [
+      "def main(",
+      "Define the reproducible entry point. The default matrix is three chunk sizes, two candidate methods and reranking on/off."
+    ],
+    [
+      "parser.add_argument(\"--only\"",
+      "Expose explicit configuration selection and generation mode. This supports full retrieval sweeps and separate, more expensive LLM comparisons."
+    ],
+    [
+      "ids = {f",
+      "Precompute valid configuration IDs and reject unknown selections or a nonempty metrics directory."
+    ],
+    [
+      "pages = read_pages",
+      "Extract the corpus once and validate the full benchmark before model initialization. An explicit case subset can cover multiple question types in a short generation run."
+    ],
+    [
+      "wants_rerank =",
+      "Load the reranker only when some selected variant uses it. The extractive and model paths share the same retrieval pipeline."
+    ],
+    [
+      "manifest = {",
+      "Record arguments, pinned model identities, versions, tokenizer and both input hashes. Start with an incomplete manifest before processing cases."
+    ],
+    [
+      "for size in dict.fromkeys",
+      "Build one index per unique chunk size. Run comparable dense, hybrid and reranked variants over that same index."
+    ],
+    [
+      "engine.search(cases[0].question",
+      "Warm each selected retrieval path before measuring single-query elapsed time. Model initialization and index construction are recorded separately."
+    ],
+    [
+      "row = {**dict.fromkeys",
+      "Record question text, reference spans, ordered chunk locations and metrics without duplicating all context text in the JSONL file."
+    ],
+    [
+      "if generator is not None:",
+      "Store answers, claim sources, token usage and timing. The LLM judge runs after generation timing so its latency is excluded from answer delivery time."
+    ],
+    [
+      "if args.generation == \"extractive\":",
+      "Choose literal or LLM judging according to the answer path. Keep the scores interpretable by recording the mode in the run manifest."
+    ],
+    [
+      "write_row(log, row)",
+      "Persist the detailed measurements and then aggregate only completed configurations."
+    ],
+    [
+      "with (args.out / \"summary.csv\")",
+      "Write the CSV and mark the manifest complete as the final step. An interrupted run has no completion marker."
+    ]
+  ]
+}
