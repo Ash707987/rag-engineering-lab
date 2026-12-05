@@ -8,7 +8,7 @@ from unittest.mock import Mock
 from eval.metrics import Evidence, retrieval
 from eval.run import read_cases
 from src.documents import Chunk, read_pages, split_pages
-from src.generation import LLMGenerator, REFUSAL
+from src.generation import EvidenceSelector, LLMGenerator, REFUSAL
 from src.index import VectorIndex, build_index
 from src.models import HashedEmbedder
 from src.retrieval import Retriever, SearchSettings, fuse
@@ -37,9 +37,12 @@ class PipelineTests(unittest.TestCase):
         context = [Chunk("b.pdf", 3, 0, "The deposit is 20 credits.")]
         chat = Mock()
         generator = LLMGenerator(chat)
-        chat.request.return_value = ({"claims": [{"text": "20 credits.", "sources": [99]}]}, 42, 9)
+        valid = {"text": "20 credits.", "source": 1, "quote": "deposit is 20 credits."}
+        chat.request.return_value = ({"claims": [{**valid, "source": 99}]}, 42, 9)
         self.assertEqual(generator.answer("Deposit?", context).render(context), REFUSAL)
-        chat.request.return_value = ({"claims": [{"text": "20 credits.", "sources": [1, 1]}]}, 42, 9)
+        chat.request.return_value = ({"claims": [{**valid, "quote": "deposit is 21 credits."}]}, 42, 9)
+        self.assertEqual(generator.answer("Deposit?", context).render(context), REFUSAL)
+        chat.request.return_value = ({"claims": [valid, valid]}, 42, 9)
         answer = generator.answer("Deposit?", context)
         self.assertEqual(answer.render(context), "20 credits. [b.pdf, p. 3]")
         self.assertEqual(answer.input_tokens, 42)
@@ -54,6 +57,18 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(scored["reciprocal_rank"], 0.5)
         self.assertEqual(scored["hit"], 1)
         self.assertIsNone(retrieval([relevant], [])["context_recall"])
+
+    def test_selection_accepts_only_available_sentences(self):
+        context = [Chunk("loan.pdf", 4, 0, "The binocular loan deposit is 20 credits.")]
+        chat = Mock()
+        generator = EvidenceSelector(chat)
+        chat.request.return_value = ({"ids": [2]}, 42, 9)
+        self.assertEqual(generator.answer("What is the binocular loan deposit?", context).render(context), REFUSAL)
+        chat.request.return_value = ({"ids": [1, 1]}, 42, 9)
+        answer = generator.answer("What is the binocular loan deposit?", context)
+        self.assertEqual(answer.render(context), "The binocular loan deposit is 20 credits. [loan.pdf, p. 4]")
+        missing = "What insurer covers stolen binocular loan equipment after closing?"
+        self.assertEqual(generator.answer(missing, context).render(context), REFUSAL)
 
     def test_fusion_uses_shared_candidates(self):
         self.assertEqual(fuse([0, 1], [2, 1]), [1, 0, 2])

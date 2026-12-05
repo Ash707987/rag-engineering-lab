@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 
 from src.cli import add_chat, add_profile, make_chat
 from src.documents import Chunk, read_pages, split_pages
-from src.generation import ExtractiveGenerator, LLMGenerator
+from src.generation import EvidenceSelector, ExtractiveGenerator, LLMGenerator
 from src.index import build_index, fingerprint
 from src.models import CrossReranker, HashedEmbedder, LexicalReranker, SentenceEmbedder
 from src.retrieval import Retriever, SearchSettings
@@ -116,10 +116,13 @@ def main() -> None:
     parser.add_argument("--k", type=int, default=4)
     parser.add_argument("--candidates", type=int, default=12)
     parser.add_argument("--only", nargs="+", help="config IDs, e.g. 512-hybrid-rerank")
-    parser.add_argument("--generation", choices=("extractive", "llm", "none"), default="extractive")
+    parser.add_argument("--generation", choices=("extractive", "llm", "selection", "none"),
+                        default="extractive")
     parser.add_argument("--judge-model", default=os.getenv("RAG_JUDGE_MODEL", "qwen2.5:7b"))
     parser.add_argument("--no-judge", action="store_true", help="skip LLM judging and report coverage")
-    parser.add_argument("--case-limit", type=int, help="optional first N cases for smoke tests")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--case-limit", type=int, help="optional first N cases for smoke tests")
+    subset.add_argument("--case-ids", nargs="+", help="optional explicit benchmark subset")
     args = parser.parse_args()
     if args.case_limit is not None and args.case_limit < 1:
         parser.error("--case-limit must be positive")
@@ -133,6 +136,12 @@ def main() -> None:
 
     pages = read_pages(args.pdfs)
     cases = read_cases(args.benchmark, pages)[:args.case_limit]
+    if args.case_ids:
+        selected_ids = set(args.case_ids)
+        known = {case.id for case in cases}
+        if selected_ids - known:
+            parser.error(f"Unknown case IDs: {sorted(selected_ids - known)}")
+        cases = [case for case in cases if case.id in selected_ids]
     offline = args.profile == "offline"
     embedder = HashedEmbedder() if offline else SentenceEmbedder()
     tokenizer = "whitespace" if offline else "bpe"
@@ -142,8 +151,9 @@ def main() -> None:
     judge = None
     if args.generation == "extractive":
         generator = ExtractiveGenerator()
-    elif args.generation == "llm":
-        generator = LLMGenerator(make_chat(args, args.model))
+    elif args.generation in {"llm", "selection"}:
+        answerer = EvidenceSelector if args.generation == "selection" else LLMGenerator
+        generator = answerer(make_chat(args, args.model))
         if not args.no_judge:
             judge = make_chat(args, args.judge_model)
     args.out.mkdir(parents=True, exist_ok=True)

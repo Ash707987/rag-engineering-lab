@@ -7,7 +7,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .documents import read_pages, split_pages
-from .generation import ExtractiveGenerator, JsonChat, LLMGenerator
+from .generation import EvidenceSelector, ExtractiveGenerator, JsonChat, LLMGenerator
 from .index import VectorIndex, build_index
 from .models import CrossReranker, HashedEmbedder, LexicalReranker, SentenceEmbedder
 from .retrieval import Retriever, SearchSettings
@@ -52,6 +52,8 @@ def main() -> None:
     ask.add_argument("--top-k", type=int, default=4)
     ask.add_argument("--candidates", type=int, default=12)
     ask.add_argument("--show-context", action="store_true")
+    ask.add_argument("--answer-mode", choices=("auto", "synthesis", "selection", "extractive"),
+                     default="auto")
     add_chat(ask)
     args = parser.parse_args()
     try:
@@ -67,13 +69,20 @@ def main() -> None:
                 raise ValueError("Provide a nonempty question")
             index = VectorIndex.load(args.index, embedder.identity)
             if index.backend != args.backend:
-                raise ValueError(f"Snapshot uses {index.backend}; set --backend {index.backend}")
+                raise ValueError(f"Snapshot uses {index.backend}. Set --backend {index.backend}.")
             reranker = None
             if args.rerank:
                 reranker = LexicalReranker() if offline else CrossReranker()
             settings = SearchSettings(args.method, args.top_k, args.candidates)
             context = Retriever(index, embedder).search(args.question, settings, reranker)
-            generator = ExtractiveGenerator() if offline else LLMGenerator(make_chat(args, args.model))
+            mode = args.answer_mode
+            if mode == "auto":
+                mode = "extractive" if offline else "synthesis"
+            if mode == "extractive":
+                generator = ExtractiveGenerator()
+            else:
+                answerer = EvidenceSelector if mode == "selection" else LLMGenerator
+                generator = answerer(make_chat(args, args.model))
             print(generator.answer(args.question, context).render(context))
             if args.show_context:
                 for chunk in context:
