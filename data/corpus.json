@@ -1,0 +1,186 @@
+[
+  {
+    "file": "Field_Operations.pdf",
+    "title": "Field operations",
+    "pages": [
+      {
+        "heading": "Route assignments",
+        "facts": [
+          "The Dawn Loop starts at Cedar Gate at 06:40.",
+          "The Evening Loop starts at Willow Pier at 17:25."
+        ],
+        "background": "Route dispatch uses two independent sign-out sheets. The first sheet travels with the route lead and the second stays at the desk. Staff reconcile the sheets after equipment returns. Changes to the trail map require a written entry so later teams can reconstruct the route actually taken."
+      },
+      {
+        "heading": "Rain closure and reopening",
+        "facts": [
+          "A rain closure triggers when the hill gauge records 18 millimeters in six hours.",
+          "The Duty Coordinator authorizes reopening after a rain closure."
+        ],
+        "background": "The gauge on the hill is shielded from tree drip. Staff check the reading before committing to a route and record obstructions in the comments field. A wet shelter roof is logged separately from a change to the route status. Conditions in sheltered gullies can differ from exposed ground."
+      },
+      {
+        "heading": "Radio operation",
+        "facts": [
+          "The field team uses channel 4 for routine check-ins.",
+          "A missed check-in triggers a repeat call after 12 minutes."
+        ],
+        "background": "Crews make a radio check before departing. A call gives the team name first and the location second. The dispatcher repeats back place names that could be mistaken for another location. A borrowed radio is signed over at the same desk that records batteries returned for charging."
+      },
+      {
+        "heading": "Trail markings",
+        "facts": [
+          "Blue triangles mark approved detours.",
+          "A yellow stripe marks the edge of a temporary no-entry corridor."
+        ],
+        "background": "Temporary marks are removed once the mapped route is usable again. Two team members compare the printed legend with the actual positions before posting a revision. Flags facing the opposite direction can mislead walkers returning from a loop, so the team checks both approaches."
+      },
+      {
+        "heading": "Dispatch buffers",
+        "facts": [
+          "The dispatch desk reserves four spare radios for storm days.",
+          "The dispatch log is filed in the North Annex."
+        ],
+        "background": "Unassigned equipment remains on the charge rack until a team is called. Staff update the inventory after items have been returned and physically checked. A failure tag is recorded with the asset serial number. The duty desk records open issues for the next incoming shift."
+      }
+    ]
+  },
+  {
+    "file": "Water_Lab.pdf",
+    "title": "Water laboratory",
+    "pages": [
+      {
+        "heading": "Sample identification",
+        "facts": [
+          "Surface-water vials use barcode prefix SW-26.",
+          "A field blank uses barcode prefix FB-26."
+        ],
+        "background": "Each scan is recorded before the corresponding container goes into the tray. The receiver compares the record with the printed manifest. A damaged label is photographed and placed in a review tray while the original identifier is recovered from the field notebook."
+      },
+      {
+        "heading": "Transport conditions",
+        "facts": [
+          "The sample cooler must stay between 2 and 6 degrees Celsius.",
+          "Samples must reach the laboratory within 9 hours of collection."
+        ],
+        "background": "The receiver checks both the seal and the temperature indicator before moving a container into the intake line. A second note records transport interruptions. An intact seal says nothing about whether a cooler stayed within the accepted temperature range during transit."
+      },
+      {
+        "heading": "Quality-control checks",
+        "facts": [
+          "The lab inserts one duplicate after every eight ordinary samples.",
+          "A calibration check fails when the drift exceeds 0.3 pH units."
+        ],
+        "background": "A duplicate is allocated the next slot in the tray and retains a link to the original. Staff inspect trends in the batch log during review, including gaps between measurements. A single acceptable observation can coexist with an unstable batch sequence."
+      },
+      {
+        "heading": "Intake and custody",
+        "facts": [
+          "The laboratory receives coolers at Harbor Intake.",
+          "The Receiving Analyst signs the custody receipt."
+        ],
+        "background": "Drivers park near the covered loading door. Staff keep live samples separate from empty containers and note damaged seals before placing trays on the shelf. A missing receipt starts a review rather than an automatic discard. Each transfer is entered as its own custody event."
+      },
+      {
+        "heading": "Instrument maintenance",
+        "facts": [
+          "A meter with a cracked display goes into cabinet Q3.",
+          "Meter maintenance is scheduled on the second Tuesday of each month."
+        ],
+        "background": "Instrument brackets are wiped before the meters are mounted. Staff keep spare adapters on a separate shelf from test probes. A service ticket follows the instrument when it is removed from the workbench. Repair notes include the meter identifier and the observed symptom."
+      }
+    ]
+  },
+  {
+    "file": "Archive_Handbook.pdf",
+    "title": "Archive handbook",
+    "pages": [
+      {
+        "heading": "Records retention",
+        "facts": [
+          "The archive keeps signed custody receipts for 48 months.",
+          "The archive keeps dispatch logs for 18 months."
+        ],
+        "background": "Records with a pending review stay accessible during the review. Printed items are counted before they are handed to the archivist. When a duplicate is removed, the retained version must still carry the original signature and identifying label. The inventory records time periods independently for each record type."
+      },
+      {
+        "heading": "Review permissions",
+        "facts": [
+          "The Records Lead approves releases of restricted case notes.",
+          "The Request Desk assigns tracking prefix AR-9 to document requests."
+        ],
+        "background": "The approval record is attached to the released copy. The internal case number stays separate from the tracking number given to the requester. Staff look up the access decision before sending a corrected copy. A new requester receives a distinct entry in the access log."
+      },
+      {
+        "heading": "Restoration drills",
+        "facts": [
+          "The archive runs an integrity rehearsal on the first Friday of each quarter.",
+          "An integrity rehearsal must restore two representative files."
+        ],
+        "background": "The archivist opens restored items in the usual reading software. Staff compare the archived manifest with the files recovered during the exercise. Restorations use a designated staging folder so readers can continue to use the active archive without seeing partial copies."
+      },
+      {
+        "heading": "File naming conventions",
+        "facts": [
+          "The final manifest uses the suffix APPROVED.",
+          "The filename date follows the YYYYMMDD format."
+        ],
+        "background": "The register records a revision number even when the date stays constant. Staff look for links pointing to an earlier draft before moving documents into the permanent folder. A title may change during review while its tracking record stays the same."
+      },
+      {
+        "heading": "Physical shelves",
+        "facts": [
+          "The lower vault houses the signed route maps.",
+          "The archive places temporary review folders on shelf R2."
+        ],
+        "background": "Boxes that cannot fit the standard shelf are added to a separate location register. Staff restore the label after moving a box between rooms. The register includes a landmark or room identifier so visitors do not rely on the contents of a neighboring box."
+      }
+    ]
+  },
+  {
+    "file": "Visitor_Services.pdf",
+    "title": "Visitor services",
+    "pages": [
+      {
+        "heading": "Route notices",
+        "facts": [
+          "A Dawn Loop cancellation is posted at Cedar Gate and the visitor portal.",
+          "The Evening Loop notice board is at Willow Pier."
+        ],
+        "background": "Staff prepare paper and electronic notices using the same date and wording. A volunteer checks the display after wet weather. The reception desk records whether an update has reached both common entry points. Previous notices are removed when superseded so visitors can see a single status."
+      },
+      {
+        "heading": "Group planning",
+        "facts": [
+          "The guided group limit is 16 visitors.",
+          "School groups must book at least 5 business days ahead."
+        ],
+        "background": "Group requests are reviewed before volunteers are assigned. Staff use the confirmed head count when preparing badges and route copies. Telephone inquiries are recorded separately from confirmed reservations. A school that changes its party size gets an updated confirmation."
+      },
+      {
+        "heading": "Equipment desk",
+        "facts": [
+          "Binocular loans require a 20-credit deposit.",
+          "Loan items must be returned by 16:30."
+        ],
+        "background": "The equipment desk checks the tag against the issue sheet. Staff enter wear notes before lending an item so a borrower can identify damage that was already present. At close, the rack is checked against returns recorded during the shift. Items under review stay off the ordinary loan list."
+      },
+      {
+        "heading": "Accessible visits",
+        "facts": [
+          "The accessible shuttle pickup is at Birch Bay.",
+          "Shuttle requests use service code VS-17."
+        ],
+        "background": "The scheduling team checks the boarding surface before issuing a pickup confirmation. Staff record arrival time, assistance requested and any route change separately. Some visitors need extra boarding time, which can be arranged when service receives the request record."
+      },
+      {
+        "heading": "Service escalation",
+        "facts": [
+          "The Site Supervisor handles visitor incident escalations.",
+          "The service desk files visitor incidents in the North Annex."
+        ],
+        "background": "Front desk staff create an incident record before the next handover. A report separates witnessed details from information relayed later. When further action is assigned, staff record the name of the receiving role and the point where responsibility changes."
+      }
+    ]
+  }
+]
